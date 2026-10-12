@@ -13,6 +13,8 @@ from robotic_vision.config import PipelineConfig
 from robotic_vision.download import OFFICIAL_MODELS, download_model
 
 LOGGER = logging.getLogger("robotic_vision")
+# ROS launch installs a logger class that disables propagation by default.
+LOGGER.propagate = True
 
 
 def parser() -> argparse.ArgumentParser:
