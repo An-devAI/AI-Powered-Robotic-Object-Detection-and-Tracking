@@ -58,13 +58,20 @@ smoke test trong [README](../README.md) ở môi trường có network và quy�
 
 ## Lịch sử Git trong workspace này
 
-Thư mục `.git` do môi trường cung cấp là rỗng và chỉ đọc; `git status`
-báo không phải repository Git. Không thay đổi thư mục đó.
+Trước khi cấp Full access, thư mục `.git` do môi trường cung cấp là rỗng
+và chỉ đọc; `git status` báo không phải repository Git. Vì vậy các commit
+ban đầu được lưu trong repository snapshot riêng.
 
-Các thay đổi được lưu thành commit ngắn, chia theo subsystem, trong một
-repository snapshot riêng. Toàn bộ lịch sử được xuất tại
+Các thay đổi được lưu thành commit ngắn, chia theo subsystem. Lịch sử
+18 commit ban đầu được xuất tại
 `artifacts/robotic-vision-history.bundle`. Đây là lịch sử riêng của dự án
 mới; không phải commit vào một repository gốc đang tồn tại.
+
+Sau khi được cấp Full access ngày 2026-10-12, đã xác nhận `.git` vẫn rỗng,
+khởi tạo repository tại workspace và nhập nguyên 18 commit từ bundle.
+`git status` và `git log` hiện hoạt động trực tiếp tại thư mục gốc; các
+commit tiếp theo được ghi vào repository này. Bundle giữ vai trò bản sao
+của lịch sử ban đầu.
 
 Từ thư mục gốc workspace, có thể lấy repository đầy đủ vào một đường dẫn mới:
 
