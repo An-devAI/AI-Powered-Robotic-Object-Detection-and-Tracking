@@ -1,0 +1,15 @@
+.venv/
+.cache/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+build/
+dist/
+install/
+log/
+outputs/
+models/*.pt
+models/*.part
+artifacts/*.bundle

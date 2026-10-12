@@ -1,0 +1,49 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "robotic-vision"
+version = "0.1.0"
+description = "Independent object detection and tracking core with a ROS 2 adapter"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+dependencies = ["numpy==1.26.4", "PyYAML==6.0.3"]
+
+[project.optional-dependencies]
+inference = [
+  "ultralytics==8.4.63",
+  "opencv-python==4.11.0.86",
+  "torch==2.8.0",
+  "torchvision==0.23.0",
+  "scipy>=1.13,<2",
+  "lap>=0.5.12,<0.6",
+]
+dev = ["pytest>=8.3,<9", "ruff>=0.12,<1", "build>=1.2,<2"]
+
+[project.scripts]
+robotic-vision = "robotic_vision.cli:main"
+
+[tool.setuptools]
+license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "ros2_ws/src/robotic_vision_ros"]
+markers = [
+  "inference: requires Ultralytics, PyTorch and OpenCV",
+  "smoke: requires ROBOTIC_VISION_MODEL pointing to local weights",
+  "ros: requires a sourced ROS 2 Jazzy environment",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+extend-exclude = ["yolo26_ros2-main", ".venv", "build", "install", "log"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]

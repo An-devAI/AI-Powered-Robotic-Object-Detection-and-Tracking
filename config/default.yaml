@@ -1,0 +1,8 @@
+# Model paths in a YAML file are relative to that YAML file.
+model_path: ../models/yolo26n.pt
+device: cpu
+tracker: botsort.yaml
+image_size: 640
+confidence: 0.1
+iou: 0.7
+classes: null
