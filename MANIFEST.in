@@ -1,0 +1,7 @@
+include Dockerfile .dockerignore
+recursive-include config *.yaml
+recursive-include scripts *.py *.sh
+recursive-include tests *.py
+recursive-include ros2_ws/src *.py *.yaml *.xml *.cfg LICENSE
+include ros2_ws/src/robotic_vision_ros/resource/robotic_vision_ros
+global-exclude __pycache__ *.py[cod]
