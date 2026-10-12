@@ -14,7 +14,7 @@ def test_real_tracker_ids_occlusion_expiration_and_reset(tracker_name):
 
     args = IterableSimpleNamespace(**YAML.load(check_yaml(tracker_name)))
     tracker_type = BOTSORT if tracker_name == "botsort.yaml" else BYTETracker
-    tracker = tracker_type(args, frame_rate=30)
+    tracker = tracker_type(args)
     image = np.zeros((128, 160, 3), np.uint8)
 
     def step(x=None):

@@ -8,7 +8,8 @@ import pytest
 
 @pytest.mark.smoke
 @pytest.mark.inference
-def test_real_yolo_cli_on_cpu_and_video_readback(model_path, tmp_path):
+@pytest.mark.parametrize("tracker,classes", [("botsort.yaml", None), ("bytetrack.yaml", [0])])
+def test_real_yolo_cli_on_cpu_and_video_readback(model_path, tmp_path, tracker, classes):
     cv2 = pytest.importorskip("cv2")
     pytest.importorskip("ultralytics")
     from ultralytics.utils import ASSETS
@@ -42,10 +43,13 @@ def test_real_yolo_cli_on_cpu_and_video_readback(model_path, tmp_path):
             "cpu",
             "--image-size",
             "320",
+            "--tracker",
+            tracker,
             "--output-video",
             str(output),
             "--output-jsonl",
             str(jsonl),
+            *(["--classes", *(str(value) for value in classes)] if classes else []),
         ],
         capture_output=True,
         text=True,
@@ -62,6 +66,8 @@ def test_real_yolo_cli_on_cpu_and_video_readback(model_path, tmp_path):
     assert first_ids & last_ids
     for result in results:
         assert (result["width"], result["height"]) == (480, 640)
+        if classes:
+            assert all(obj["class_id"] in classes for obj in result["objects"])
         for obj in result["objects"]:
             x1, y1, x2, y2 = obj["bbox_xyxy"]
             assert 0 <= x1 < x2 <= 480

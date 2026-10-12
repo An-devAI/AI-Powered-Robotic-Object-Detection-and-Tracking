@@ -21,12 +21,13 @@ def test_skipped_runtime_test_cannot_pass_acceptance(capsys):
 
 
 @pytest.mark.parametrize("status", [1, 2, 5])
-def test_verifier_preserves_existing_failure_status(status):
+def test_verifier_preserves_existing_failure_status(status, capsys):
     plugin = runtime.NoSkippedTests()
     plugin.pytest_collectreport(SimpleNamespace(skipped=True, nodeid="missing_module"))
     session = SimpleNamespace(exitstatus=status)
     plugin.pytest_sessionfinish(session, status)
     assert session.exitstatus == status
+    assert "missing_module" in capsys.readouterr().err
 
 
 def test_missing_weights_are_reported_before_running_tests(monkeypatch, tmp_path, capsys):
