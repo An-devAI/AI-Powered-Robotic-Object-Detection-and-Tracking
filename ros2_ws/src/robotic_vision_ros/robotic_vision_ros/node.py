@@ -6,6 +6,8 @@ import cv2
 import rclpy
 from cv_bridge import CvBridge, CvBridgeError
 from rcl_interfaces.msg import ParameterDescriptor
+from rclpy.executors import ExternalShutdownException
+from rclpy.logging import get_logger
 from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, HistoryPolicy, QoSProfile, ReliabilityPolicy
 from sensor_msgs.msg import CompressedImage, Image
@@ -167,10 +169,10 @@ def main(args=None) -> int:
     try:
         node = VisionNode()
         rclpy.spin(node)
-    except KeyboardInterrupt:
+    except (KeyboardInterrupt, ExternalShutdownException):
         pass
     except Exception as error:
-        rclpy.logging.get_logger("robotic_vision").error(str(error))
+        get_logger("robotic_vision").error(str(error))
         code = 1
     finally:
         if node is not None:

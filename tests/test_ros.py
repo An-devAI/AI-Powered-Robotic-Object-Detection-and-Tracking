@@ -9,9 +9,8 @@ from robotic_vision.types import FrameResult, VisionObject
 @pytest.mark.ros
 def test_actual_ros_message_mapping_preserves_headers_and_optional_ids():
     pytest.importorskip("vision_msgs.msg", reason="ROS 2 message packages are unavailable")
-    from std_msgs.msg import Header
-
     from robotic_vision_ros.messages import detection_array
+    from std_msgs.msg import Header
 
     header = Header()
     header.frame_id = "camera"
@@ -68,11 +67,10 @@ def test_live_ros_image_to_objects_and_annotated_images(model_path):
     from rclpy.node import Node
     from rclpy.parameter import Parameter
     from rclpy.qos import qos_profile_sensor_data
+    from robotic_vision_ros.node import VisionNode
     from sensor_msgs.msg import CompressedImage, Image
     from ultralytics.utils import ASSETS
     from vision_msgs.msg import Detection2DArray
-
-    from robotic_vision_ros.node import VisionNode
 
     context = Context()
     context.init()
