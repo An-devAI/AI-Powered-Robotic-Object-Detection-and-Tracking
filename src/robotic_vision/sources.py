@@ -45,14 +45,23 @@ class CaptureSource:
         import cv2
 
         self._capture = cv2.VideoCapture(self.source if self.live else str(self.source))
-        if not self._capture.isOpened():
+        try:
+            if not self._capture.isOpened():
+                raise RuntimeError(
+                    f"Cannot open {'camera' if self.live else 'video'}: {self.source}"
+                )
+            fps = self._capture.get(cv2.CAP_PROP_FPS)
+            self.fps = fps if math.isfinite(fps) and fps > 0 else 30.0
+        except BaseException:
             self._capture.release()
-            raise RuntimeError(f"Cannot open {'camera' if self.live else 'video'}: {self.source}")
-        fps = self._capture.get(cv2.CAP_PROP_FPS)
-        self.fps = fps if math.isfinite(fps) and fps > 0 else 30.0
+            raise
         if self.live:
             self._thread = Thread(target=self._capture_live, name="webcam-capture", daemon=True)
-            self._thread.start()
+            try:
+                self._thread.start()
+            except BaseException:
+                self._capture.release()
+                raise
         return self
 
     def _capture_live(self) -> None:
@@ -71,8 +80,12 @@ class CaptureSource:
         finally:
             # The capture thread owns the camera. Releasing it from the consumer
             # while read() is running can race inside the native video backend.
-            self._capture.release()
-            self._buffer.close()
+            try:
+                self._capture.release()
+            except Exception as error:
+                self._error = self._error or f"Camera release failed: {error}"
+            finally:
+                self._buffer.close()
 
     def __iter__(self):
         if self._capture is None:

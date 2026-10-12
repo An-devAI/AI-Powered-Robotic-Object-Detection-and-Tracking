@@ -94,6 +94,33 @@ def test_failed_camera_is_released(monkeypatch):
     assert capture.released
 
 
+def test_capture_setup_error_releases_device(monkeypatch):
+    class BrokenCapture(FakeCapture):
+        def get(self, prop):
+            raise RuntimeError("Cannot read camera properties")
+
+    capture = BrokenCapture([])
+    install_capture(monkeypatch, capture)
+    with pytest.raises(RuntimeError, match="properties"):
+        with CaptureSource(0):
+            pass
+    assert capture.release_count == 1
+
+
+def test_release_failure_always_closes_live_buffer(monkeypatch):
+    class BrokenRelease(FakeCapture):
+        def release(self):
+            raise RuntimeError("Driver release failed")
+
+    capture = BrokenRelease([])
+    install_capture(monkeypatch, capture)
+    with CaptureSource(0) as source:
+        source._thread.join(timeout=1)
+        assert source._buffer.closed
+        with pytest.raises(RuntimeError, match="disconnected"):
+            next(iter(source))
+
+
 def test_live_capture_delivers_latest_and_reports_disconnect(monkeypatch):
     images = [np.full((10, 20, 3), value, np.uint8) for value in (1, 2, 3)]
     capture = FakeCapture(images)
