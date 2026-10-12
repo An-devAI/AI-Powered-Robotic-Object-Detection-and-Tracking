@@ -53,6 +53,7 @@ def test_real_yolo_cli_on_cpu_and_video_readback(model_path, tmp_path):
     )
     assert process.returncode == 0, process.stderr
     assert "FPS" in process.stderr
+    print(process.stderr)
     results = [json.loads(line) for line in jsonl.read_text().splitlines()]
     assert len(results) == 3
     assert [result["frame_index"] for result in results] == [0, 1, 2]
