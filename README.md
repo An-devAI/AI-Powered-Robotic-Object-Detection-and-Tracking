@@ -44,6 +44,7 @@ Chạy các lệnh tại thư mục gốc dự án:
 ```bash
 bash scripts/install_cpu.sh
 source .venv/bin/activate
+mkdir -p .cache/ultralytics .cache/matplotlib
 export YOLO_CONFIG_DIR="$PWD/.cache/ultralytics"
 export MPLCONFIGDIR="$PWD/.cache/matplotlib"
 robotic-vision download-model
@@ -68,8 +69,9 @@ Webcam USB, chỉ theo dõi người (class COCO 0):
 robotic-vision run --source 0 --classes 0 --show
 ```
 
-Không truyền `--show` khi máy không có màn hình. Bấm `Q`, `Escape` hoặc
-`Ctrl+C` để dừng (exit code 130; file đã ghi vẫn được đóng). Nếu webcam không mở được,
+Không truyền `--show` khi máy không có màn hình. Bấm `Q` hoặc `Escape` để
+dừng bình thường (exit code 0), `Ctrl+C` để ngắt (exit code 130);
+file đã ghi vẫn được đóng. Nếu webcam không mở được,
 kiểm tra thiết bị `/dev/video*`
 và quyền truy cập camera. Script cài đặt không thay đổi quyền thiết bị.
 
