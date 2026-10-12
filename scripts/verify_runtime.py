@@ -50,10 +50,16 @@ def main(argv=None):
     args = parser.parse_args(argv)
     os.environ.setdefault("YOLO_CONFIG_DIR", str(PROJECT_ROOT / ".cache/ultralytics"))
     os.environ.setdefault("MPLCONFIGDIR", str(PROJECT_ROOT / ".cache/matplotlib"))
+    errors = []
+    for variable in ("YOLO_CONFIG_DIR", "MPLCONFIGDIR"):
+        try:
+            Path(os.environ[variable]).expanduser().mkdir(parents=True, exist_ok=True)
+        except OSError as error:
+            errors.append(f"{variable}: {error}")
     modules = ["numpy", "cv2", "torch", "torchvision", "ultralytics", "scipy", "lap", "pytest"]
     if args.target == "ros":
         modules.extend(["rclpy", "cv_bridge", "vision_msgs.msg", "robotic_vision_ros.node"])
-    errors = missing_modules(modules)
+    errors.extend(missing_modules(modules))
     model = args.model.expanduser().resolve()
     if not model.is_file():
         errors.append(f"Weights not found: {model}; run robotic-vision download-model")

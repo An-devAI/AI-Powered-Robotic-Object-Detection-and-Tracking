@@ -5,6 +5,8 @@ import pytest
 
 os.environ.setdefault("YOLO_CONFIG_DIR", str(Path(__file__).parent.parent / ".cache/ultralytics"))
 os.environ.setdefault("MPLCONFIGDIR", str(Path(__file__).parent.parent / ".cache/matplotlib"))
+for variable in ("YOLO_CONFIG_DIR", "MPLCONFIGDIR"):
+    Path(os.environ[variable]).expanduser().mkdir(parents=True, exist_ok=True)
 
 
 @pytest.fixture
