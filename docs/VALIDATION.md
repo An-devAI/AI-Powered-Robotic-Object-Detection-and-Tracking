@@ -8,21 +8,26 @@ NumPy 1.26.4, PyYAML 6.0.3, pytest và Ruff được cài từ cache cục bộ 
 
 | Kiểm tra | Kết quả |
 |---|---|
-| `python -m pytest -q -ra` | **56 passed, 7 skipped** |
-| `ruff check src tests ros2_ws/src` | Qua |
-| `ruff format --check src tests ros2_ws/src` | Qua; 30 file Python |
+| `python -m pytest -q -ra` | **65 passed, 7 skipped** |
+| `ruff check src tests scripts ros2_ws/src` | Qua |
+| `ruff format --check src tests scripts ros2_ws/src` | Qua; 32 file Python |
 | `bash -n scripts/install_cpu.sh scripts/docker-entrypoint.sh` | Qua |
 | Parse cú pháp Python, XML package và YAML | Qua |
 | Build/cài editable core không cần tải dependency | Qua |
 | Build wheel `robotic_vision-0.1.0-py3-none-any.whl` | Qua; có LICENSE/notices, không có mã tham khảo |
 | Cài wheel vào venv mới, chạy CLI từ ngoài project | Qua |
-| Kiểm thử trong bản source tách riêng, không chứa thư mục tham khảo | **56 passed, 7 skipped** |
+| Kiểm thử trong bản source tách riêng, không chứa thư mục tham khảo | **65 passed, 7 skipped** |
 
 Các test đã chạy bao gồm: validation/YAML lỗi, ghi đè cấu hình CLI, mapping
 bbox/ID tùy chọn, giới hạn bbox, timestamp/reset, JSONL UTF-8, buffer giữ
 frame mới nhất, báo lỗi nguồn ảnh/trọng số, cleanup khi lỗi và tải trọng số
 atomic bằng HTTP fixture. Các test lifecycle webcam/video dùng capture
 fixture; không đại diện cho kiểm thử camera vật lý hoặc decoder thật.
+
+Đã thêm xử lý lỗi khởi tạo/giải phóng camera và Ctrl+C lúc khởi động.
+Lệnh `python scripts/verify_runtime.py --target cpu` báo thiếu runtime và
+trả exit code 2 trong môi trường này. Bộ kiểm chứng runtime sẽ không trả
+thành công nếu có test bắt buộc bị bỏ qua.
 
 ## Chưa kiểm chứng
 

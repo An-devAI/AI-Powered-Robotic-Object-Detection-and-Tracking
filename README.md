@@ -69,7 +69,8 @@ robotic-vision run --source 0 --classes 0 --show
 ```
 
 Không truyền `--show` khi máy không có màn hình. Bấm `Q`, `Escape` hoặc
-`Ctrl+C` để dừng. Nếu webcam không mở được, kiểm tra thiết bị `/dev/video*`
+`Ctrl+C` để dừng (exit code 130; file đã ghi vẫn được đóng). Nếu webcam không mở được,
+kiểm tra thiết bị `/dev/video*`
 và quyền truy cập camera. Script cài đặt không thay đổi quyền thiết bị.
 
 Ví dụ dùng ByteTrack, giới hạn 100 frame:
@@ -250,6 +251,24 @@ docker run --rm \
 
 Test ROS tạo publisher ảnh và subscriber kết quả để kiểm tra node thật,
 header, detection, ảnh raw và JPEG.
+
+Kiểm chứng runtime đầy đủ, không chấp nhận test bắt buộc bị bỏ qua:
+
+```bash
+python scripts/verify_runtime.py --target cpu --model models/yolo26n.pt
+```
+
+Lệnh này kiểm tra thư viện/trọng số trước, sau đó chạy toàn bộ test CPU,
+bao gồm tracker thật, video thật và YOLO26 thật. Thiếu dependency/trọng số
+trả exit code 2; test thất bại hoặc bị bỏ qua trả mã khác 0.
+Để kiểm chứng cả ROS trong image đã build:
+
+```bash
+docker run --rm \
+  --mount "type=bind,source=$PWD/models,target=/models,readonly" \
+  robotic-vision:jazzy python scripts/verify_runtime.py \
+  --target ros --model /models/yolo26n.pt
+```
 
 Nếu đã có Jazzy cài trực tiếp, tạo venv bằng Python của ROS với
 `--system-site-packages`, cài core cùng extra inference, source ROS rồi
