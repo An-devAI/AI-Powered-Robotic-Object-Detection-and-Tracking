@@ -35,7 +35,7 @@ flowchart LR
 
 ## Chạy trực tiếp trên Mint/Linux
 
-Yêu cầu Python 3.10 trở lên; máy hiện tại có Python 3.12. Cần Internet để
+Yêu cầu Python 3.10–3.12; máy hiện tại có Python 3.12. Cần Internet để
 cài thư viện và tải trọng số lần đầu. Script chỉ tạo/cài trong `.venv` của
 dự án, không cài ROS hoặc sửa driver GPU của hệ thống.
 

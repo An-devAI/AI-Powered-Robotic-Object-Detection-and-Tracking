@@ -13,3 +13,4 @@ outputs/
 models/*.pt
 models/*.part
 artifacts/*.bundle
+/yolo26_ros2-main/

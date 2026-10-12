@@ -7,7 +7,7 @@ name = "robotic-vision"
 version = "0.1.0"
 description = "Independent object detection and tracking core with a ROS 2 adapter"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.10,<3.13"
 license = {text = "MIT"}
 dependencies = ["numpy==1.26.4", "PyYAML==6.0.3"]
 
