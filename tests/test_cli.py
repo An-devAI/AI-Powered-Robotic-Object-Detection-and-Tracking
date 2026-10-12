@@ -15,6 +15,13 @@ def test_missing_source_and_model_are_actionable(tmp_path, caplog):
     assert "download-model" in caplog.text
 
 
+def test_invalid_yaml_is_reported_without_traceback(tmp_path, caplog):
+    config = tmp_path / "invalid.yaml"
+    config.write_text("classes: [0\n")
+    assert cli.main(["run", "--source", "0", "--config", str(config)]) == 1
+    assert "Invalid YAML" in caplog.text
+
+
 def test_cli_limits_frames_and_closes_source_on_failure(monkeypatch, tmp_path):
     import robotic_vision.pipeline
     import robotic_vision.sources

@@ -17,6 +17,8 @@ class PipelineConfig:
     classes: tuple[int, ...] | None = None
 
     def __post_init__(self) -> None:
+        if not isinstance(self.model_path, (str, Path)):
+            raise ValueError("model_path must be a local filesystem path")
         object.__setattr__(self, "model_path", Path(self.model_path).expanduser())
         if not isinstance(self.device, str) or not re.fullmatch(
             r"cpu|auto|(?:cuda:)?[0-9]+", self.device
@@ -44,13 +46,21 @@ class PipelineConfig:
         import yaml
 
         path = Path(path).expanduser().resolve()
-        with path.open(encoding="utf-8") as stream:
-            data = yaml.safe_load(stream)
+        try:
+            with path.open(encoding="utf-8") as stream:
+                data = yaml.safe_load(stream)
+        except yaml.YAMLError as error:
+            raise ValueError(f"Invalid YAML in {path}: {error}") from error
         if not isinstance(data, dict):
             raise ValueError("Pipeline YAML must contain a mapping")
+        if any(not isinstance(key, str) for key in data):
+            raise ValueError("Pipeline setting names must be strings")
         unknown = set(data) - {field.name for field in fields(cls)}
         if unknown:
             raise ValueError(f"Unknown pipeline settings: {sorted(unknown)}")
-        model = Path(data.get("model_path", cls().model_path)).expanduser()
+        model_value = data.get("model_path", cls().model_path)
+        if not isinstance(model_value, (str, Path)):
+            raise ValueError("model_path must be a local filesystem path")
+        model = Path(model_value).expanduser()
         data["model_path"] = model if model.is_absolute() else path.parent / model
         return cls(**data)

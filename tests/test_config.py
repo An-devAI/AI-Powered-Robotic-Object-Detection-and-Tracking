@@ -20,6 +20,7 @@ from robotic_vision.config import PipelineConfig
         ("classes", "0,2"),
         ("device", "cuda"),
         ("tracker", "unknown.yaml"),
+        ("model_path", None),
     ],
 )
 def test_rejects_invalid_settings(setting, value):
@@ -58,7 +59,18 @@ def test_yaml_paths_and_cli_override(tmp_path):
     assert overridden.model_path == Path("other.pt")
 
 
-@pytest.mark.parametrize("content", ["unknown: 1\n", "- not-a-mapping\n", "null\n"])
+@pytest.mark.parametrize(
+    "content",
+    [
+        "unknown: 1\n",
+        "- not-a-mapping\n",
+        "null\n",
+        "model_path: null\n",
+        "model_path: 123\n",
+        "classes: [0\n",
+        "1: foo\nunknown: bar\n",
+    ],
+)
 def test_yaml_mistakes_are_errors(tmp_path, content):
     config = tmp_path / "config.yaml"
     config.write_text(content)
