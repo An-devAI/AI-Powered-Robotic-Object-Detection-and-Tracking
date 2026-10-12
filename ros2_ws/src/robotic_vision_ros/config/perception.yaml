@@ -1,0 +1,15 @@
+robotic_vision:
+  ros__parameters:
+    model_path: /models/yolo26n.pt
+    device: cpu
+    tracker: botsort.yaml
+    image_size: 640
+    confidence: 0.1
+    iou: 0.7
+    # ROS uses a comma-separated string; empty means all classes.
+    classes: ""
+    image_topic: /camera/image_raw
+    objects_topic: /perception/objects
+    annotated_image_topic: /perception/image_annotated
+    publish_annotated: true
+    publish_compressed: true
