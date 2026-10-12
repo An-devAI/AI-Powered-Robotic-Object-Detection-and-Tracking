@@ -54,6 +54,101 @@ def test_ros_class_filter():
 
 @pytest.mark.ros
 @pytest.mark.smoke
+def test_installed_launch_preserves_yaml_and_explicit_overrides(model_path, tmp_path):
+    pytest.importorskip("rclpy")
+    pytest.importorskip("cv_bridge")
+    import os
+    import signal
+    import subprocess
+
+    import yaml
+    from rcl_interfaces.srv import GetParameters
+    from rclpy.context import Context
+    from rclpy.executors import SingleThreadedExecutor
+    from rclpy.node import Node
+
+    topic = f"/test_{uuid4().hex}/image"
+    config = tmp_path / "custom.yaml"
+    config.write_text(
+        yaml.safe_dump(
+            {
+                "robotic_vision": {
+                    "ros__parameters": {
+                        "model_path": "/missing/overridden.pt",
+                        "classes": "2",
+                        "tracker": "bytetrack.yaml",
+                        "image_size": 352,
+                        "confidence": 0.23,
+                        "image_topic": topic,
+                    }
+                }
+            }
+        )
+    )
+    log = tmp_path / "launch.log"
+    context = Context()
+    context.init()
+    probe = Node("launch_probe", context=context)
+    executor = SingleThreadedExecutor(context=context)
+    executor.add_node(probe)
+    process = None
+    try:
+        with log.open("w") as stream:
+            process = subprocess.Popen(
+                [
+                    "ros2",
+                    "launch",
+                    "robotic_vision_ros",
+                    "perception.launch.py",
+                    f"params_file:={config}",
+                    f"model_path:={model_path}",
+                    "classes:=0",
+                ],
+                stdout=stream,
+                stderr=subprocess.STDOUT,
+                start_new_session=True,
+            )
+            client = probe.create_client(GetParameters, "/robotic_vision/get_parameters")
+            assert client.wait_for_service(timeout_sec=30), log.read_text()
+            future = client.call_async(
+                GetParameters.Request(
+                    names=[
+                        "model_path",
+                        "classes",
+                        "tracker",
+                        "image_size",
+                        "confidence",
+                        "image_topic",
+                    ]
+                )
+            )
+            executor.spin_until_future_complete(future, timeout_sec=15)
+            response = future.result()
+            assert response is not None, log.read_text()
+            values = response.values
+            assert values[0].string_value == str(model_path)
+            assert values[1].string_value == "0"
+            assert values[2].string_value == "bytetrack.yaml"
+            assert values[3].integer_value == 352
+            assert values[4].double_value == 0.23
+            assert values[5].string_value == topic
+    finally:
+        if process is not None and process.poll() is None:
+            try:
+                os.killpg(process.pid, signal.SIGINT)
+                process.wait(timeout=20)
+            except subprocess.TimeoutExpired:
+                os.killpg(process.pid, signal.SIGKILL)
+                process.wait(timeout=5)
+            except ProcessLookupError:
+                pass
+        probe.destroy_node()
+        executor.shutdown()
+        context.shutdown()
+
+
+@pytest.mark.ros
+@pytest.mark.smoke
 def test_live_ros_image_to_objects_and_annotated_images(model_path):
     pytest.importorskip("rclpy")
     cv2 = pytest.importorskip("cv2")
