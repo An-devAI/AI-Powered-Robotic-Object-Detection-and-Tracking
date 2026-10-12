@@ -1,4 +1,5 @@
 import json
+import logging
 
 import numpy as np
 
@@ -20,6 +21,17 @@ def test_invalid_yaml_is_reported_without_traceback(tmp_path, caplog):
     config.write_text("classes: [0\n")
     assert cli.main(["run", "--source", "0", "--config", str(config)]) == 1
     assert "Invalid YAML" in caplog.text
+
+
+def test_ctrl_c_during_initialization_returns_interrupt_status(monkeypatch, caplog):
+    caplog.set_level(logging.INFO, logger="robotic_vision")
+
+    def interrupt(args):
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(cli, "run", interrupt)
+    assert cli.main(["run", "--source", "0"]) == 130
+    assert "Stopped by user" in caplog.text
 
 
 def test_cli_limits_frames_and_closes_source_on_failure(monkeypatch, tmp_path):

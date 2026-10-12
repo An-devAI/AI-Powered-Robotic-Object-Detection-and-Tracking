@@ -89,6 +89,7 @@ def run(args: argparse.Namespace) -> int:
     renderer = FrameRenderer()
     count = 0
     inference_ms = 0.0
+    interrupted = False
     started = perf_counter()
     try:
         with ExitStack() as resources:
@@ -125,9 +126,12 @@ def run(args: argparse.Namespace) -> int:
                 if args.max_frames is not None and count >= args.max_frames:
                     break
     except KeyboardInterrupt:
+        interrupted = True
         LOGGER.info("Stopped by user")
     elapsed = perf_counter() - started
     if count == 0:
+        if interrupted:
+            return 130
         raise RuntimeError("No frames were processed; check the input video or camera")
     LOGGER.info(
         "Processed %d frames | %.2f FPS | inference %.1f ms/frame | dropped %d live frames",
@@ -136,7 +140,7 @@ def run(args: argparse.Namespace) -> int:
         inference_ms / count,
         source.dropped,
     )
-    return 0
+    return 130 if interrupted else 0
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -147,6 +151,9 @@ def main(argv: list[str] | None = None) -> int:
             LOGGER.info("Weights: %s", download_model(args.name, args.directory))
             return 0
         return run(args)
+    except KeyboardInterrupt:
+        LOGGER.info("Stopped by user")
+        return 130
     except ImportError as error:
         LOGGER.error("Missing dependency: %s. Install the project with .[inference]", error)
     except (OSError, ValueError, RuntimeError, URLError) as error:
