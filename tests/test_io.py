@@ -1,4 +1,5 @@
 import json
+from threading import current_thread
 from types import SimpleNamespace
 
 import numpy as np
@@ -42,6 +43,8 @@ class FakeCapture:
         self.frames = iter(frames)
         self.opened = opened
         self.released = False
+        self.release_count = 0
+        self.release_thread = None
 
     def isOpened(self):
         return self.opened
@@ -55,6 +58,8 @@ class FakeCapture:
 
     def release(self):
         self.released = True
+        self.release_count += 1
+        self.release_thread = current_thread().name
 
 
 def install_capture(monkeypatch, capture):
@@ -101,6 +106,8 @@ def test_live_capture_delivers_latest_and_reports_disconnect(monkeypatch):
         with pytest.raises(RuntimeError, match="disconnected"):
             next(iterator)
     assert capture.released
+    assert capture.release_count == 1
+    assert capture.release_thread == "webcam-capture"
 
 
 def test_video_encoder_failure_is_released(monkeypatch, tmp_path):

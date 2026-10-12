@@ -69,6 +69,9 @@ class CaptureSource:
         except Exception as error:
             self._error = f"Camera capture failed: {error}"
         finally:
+            # The capture thread owns the camera. Releasing it from the consumer
+            # while read() is running can race inside the native video backend.
+            self._capture.release()
             self._buffer.close()
 
     def __iter__(self):
@@ -95,7 +98,9 @@ class CaptureSource:
     def __exit__(self, *args):
         self._stop.set()
         self._buffer.close()
-        if self._capture is not None:
-            self._capture.release()
         if self._thread is not None:
             self._thread.join(timeout=2.0)
+            if self._thread.is_alive():
+                raise RuntimeError("Camera capture did not stop within 2 seconds; check the driver")
+        elif self._capture is not None:
+            self._capture.release()
