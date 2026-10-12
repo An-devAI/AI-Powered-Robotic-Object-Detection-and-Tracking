@@ -22,7 +22,8 @@ COPY pyproject.toml README.md LICENSE THIRD_PARTY_NOTICES.md ./
 COPY src ./src
 COPY config ./config
 COPY ros2_ws/src ./ros2_ws/src
-RUN python -m pip install --no-cache-dir ".[inference,dev]" \
+RUN --mount=type=cache,target=/root/.cache/pip \
+    python -m pip install ".[inference,dev]" \
     && source /opt/ros/jazzy/setup.bash \
     && python /usr/bin/colcon --log-base ros2_ws/log build \
          --base-paths ros2_ws/src \
