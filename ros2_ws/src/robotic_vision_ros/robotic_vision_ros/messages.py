@@ -1,8 +1,4 @@
-"""Convert independent results to standard ROS messages.
-
-Detection geometry and hypothesis mapping adapted from yolo26_ros2 by
-mikelikesrobots (2026), MIT. See THIRD_PARTY_NOTICES.md in the project root.
-"""
+"""Convert tracking results to standard ROS detection messages."""
 
 from vision_msgs.msg import Detection2D, Detection2DArray, ObjectHypothesisWithPose
 

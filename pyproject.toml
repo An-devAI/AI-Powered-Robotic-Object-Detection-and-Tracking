@@ -9,7 +9,7 @@ description = "Independent object detection and tracking core with a ROS 2 adapt
 readme = "README.md"
 requires-python = ">=3.10,<3.13"
 license = "MIT"
-license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
+license-files = ["LICENSE"]
 dependencies = ["numpy==1.26.4", "PyYAML==6.0.3"]
 
 [project.optional-dependencies]

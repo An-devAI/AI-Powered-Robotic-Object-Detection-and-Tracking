@@ -13,5 +13,6 @@ outputs/
 models/*.pt
 models/*.part
 artifacts/*.bundle
+docs/VALIDATION.md
 /yolo26_ros2-main/
 /.aws

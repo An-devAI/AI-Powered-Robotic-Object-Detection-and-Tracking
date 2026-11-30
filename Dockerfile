@@ -18,7 +18,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       torch==2.8.0 torchvision==0.23.0 --index-url https://download.pytorch.org/whl/cpu
 
 WORKDIR /app
-COPY pyproject.toml README.md LICENSE THIRD_PARTY_NOTICES.md ./
+COPY pyproject.toml README.md LICENSE ./
 COPY src ./src
 COPY config ./config
 COPY ros2_ws/src ./ros2_ws/src
