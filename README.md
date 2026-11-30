@@ -169,3 +169,21 @@ docker run --rm \
 ## Giấy phép
 
 Mã nguồn: [MIT](LICENSE). Thư viện và trọng số mô hình giữ giấy phép riêng của nhà cung cấp.
+
+## Demo Kaggle GPU
+
+Notebook tối giản: [kaggle_demo.ipynb](notebooks/kaggle_demo.ipynb).
+Hai phiên private so sánh BoT-SORT và ByteTrack trên MOT17-02 và MOT17-05,
+chạy YOLO26n trên CPU và GPU, xuất video, JSONL, HOTA, IDF1, MOTA và lỗi đổi ID.
+
+- [BoT-SORT](https://www.kaggle.com/code/truongan16/robotic-vision-botsort-demo)
+- [ByteTrack](https://www.kaggle.com/code/truongan16/robotic-vision-bytetrack-demo)
+
+Theo dõi và lấy kết quả bằng tài khoản Kaggle đã đăng nhập:
+
+```bash
+python scripts/kaggle_demo.py status
+python scripts/kaggle_demo.py download
+```
+
+Kết quả tải về `outputs/kaggle/`. Dataset: [MOT17](https://motchallenge.net/data/MOT17/).
