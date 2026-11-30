@@ -9,7 +9,6 @@ from time import perf_counter
 import cv2
 import numpy as np
 import torch
-from tqdm import tqdm
 
 from robotic_vision.annotation import FrameRenderer
 from robotic_vision.config import PipelineConfig
@@ -28,6 +27,8 @@ def mot_row(result, obj):
 
 
 def main():
+    from tqdm import tqdm
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data-root", type=Path, required=True)
     parser.add_argument("--model", type=Path, required=True)
